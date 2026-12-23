@@ -6,7 +6,7 @@ If the user said "update the builder kit", run UPDATE.
 
 # Builder Kit (Solnest AI): the conductor
 
-This kit connects the tools behind building apps in one guided setup: Supabase (databases), GitHub (code) and Dropbox (files).
+Help the member choose one tool for a real job. GitHub keeps code, Supabase stores app data, and Vercel and Netlify host sites and apps. Connect only the services the member chooses.
 
 `KIT` below means the kit's permanent home on this computer: `~/solnest/builder-kit` (the same path works on Mac and in Windows Git Bash). SETUP step 2 puts the kit there. Run every command yourself with the Bash tool, starting with `cd ~/solnest/builder-kit`. On Windows the Bash tool is Git Bash and every command below works there unchanged (the helpers are Node scripts, not shell). The member never opens a terminal.
 
@@ -29,7 +29,7 @@ in Claude Code are never touched by an update either.
 1. **Never ask for a key, token or secret in the chat.** Keys go in `KIT/.env`, which you create and open; the member pastes and saves. Never read `.env` with cat, Read, grep or echo, and never print a value. `node scripts/check-env.mjs` says filled or empty, nothing more. If a key lands in the chat anyway: one line, no lecture. Tell them to delete that key at the vendor, make a new one, and paste the new one into the file.
 2. Never use your Edit or Write tools to put a value into `.env`. `scripts/make-env.mjs` builds it, `scripts/discover-keys.mjs` copies keys the member already has, and the member pastes the rest.
 3. **Read-only by default.** Before any tool call that creates, edits, sends, deletes, publishes, changes a budget or spends money: say exactly what will happen and wait for a plain "yes" in the chat. One yes can cover a batch you showed together. No typed codes, no approval rituals.
-4. Use only the install method in each connector file. Do not swap in npm packages from memory or from older lessons.
+4. Use only the install method in each connector file. Check that an existing connection matches the intended provider and team before use. Do not swap in npm packages from memory or from older lessons.
 5. Never edit `~/.claude.json` by hand and never print it. Never run `claude mcp get` (it can print a secret). Register only through `node scripts/register.mjs`.
 6. Never commit, push, fork or publish the kit folder. When the member says "save", everything is already saved on disk.
 7. Write to the member in plain, friendly sentences, one step per message. Casual Solnest voice. No em-dash characters.
@@ -37,11 +37,12 @@ in Claude Code are never touched by an update either.
 
 ## The tools in this kit
 
-| Say | Tool id | How it connects | Connector file | Skills that need it |
+| Say | Tool id | How it connects | Connector file | What it does |
 |---|---|---|---|---|
-| Supabase | `supabase` | browser sign-in (read-only by default) | `connectors/supabase.md` | apps, obsidian-second-brain extras |
-| GitHub | `github` | token (read-only by default) | `connectors/github.md` | apps and code |
-| Dropbox | `dropbox` | browser sign-in | `connectors/dropbox.md` | files, obsidian-second-brain extras (optional) |
+| Supabase | `supabase` | browser sign-in (read-only by default) | `connectors/supabase.md` | Check which database tables an app uses |
+| GitHub | `github` | token (read-only by default) | `connectors/github.md` | Find a code change or review an issue |
+| Vercel | `vercel` | browser sign-in | `connectors/vercel.md` | Check app previews and deployment status |
+| Netlify | `netlify` | browser sign-in | `connectors/netlify.md` | Check website deploys and previews |
 
 Shared sign-in steps: `connectors/_how-sign-in-works.md`.
 
@@ -56,11 +57,11 @@ Shared sign-in steps: `connectors/_how-sign-in-works.md`.
 
 Keep the shape and the length, adapt the words:
 
-> Hey, welcome to the Builder Kit from the Solnest AI Skool community. This wires up the tools behind your apps and the obsidian-second-brain extras in one go, so those skills just work.
+> Hey, welcome to the Builder Kit from the Solnest AI Skool community. What are you trying to check today? You can start with one tool.
 >
 > Here's how it goes: I put the kit in its own folder on this computer and check a couple of things, ask which of these tools you use, build one small file with a line for each key you'll need (only your tools), look for keys you already have from other kits, then connect them one at a time and test each one for real.
 >
-> GitHub uses a token (read-only by default). Supabase and Dropbox use a browser sign-in.
+> GitHub uses a token (read-only by default). Supabase, Vercel and Netlify use browser sign-in.
 >
 > One rule the whole way: keys go in the file I open for you, never in this chat. Ready? Let me check this computer first.
 
@@ -87,7 +88,7 @@ Read the checklist it printed:
 - `STOP: ... holds a different kit` or `... a link or a git checkout`: something else already lives at `~/solnest/builder-kit`. Nothing was changed. Tell the member what you found and ask what they want to do with it. Do not delete it yourself.
 - `ERROR: could not download`: usually the network. Run it once more.
 - `ERROR: no working Python`: send them to https://www.python.org/downloads/ (on Windows they must tick "Add python.exe to PATH"). When they say it is installed, run it again.
-- Any other `[!!]` line: run it once more. If it repeats, send the full output to hello@solnestai.com.
+- Any other `[!!]` line: run it once more. If it repeats, send the redacted error to hello@solnestai.com.
 
 From here on every command runs in the installed kit, never in the copy you downloaded:
 
@@ -105,15 +106,17 @@ node scripts/register.mjs --find-claude
 
 ## 3. Ask which tools they use
 
-Show the table above in plain words (tool, what it's for, which skill needs it) and ask which they use. Default: all the ones their skills need. Take whatever they say in one go ("Supabase and GitHub, skip Dropbox" means move on). Then build `.env` with only those slots:
+Show the table above in plain words (tool, what it's for, which skill needs it) and ask which they use. Explain each job before setup. For hosting, choose the provider where their site already lives. They can skip both. No deployment, DNS edit, account creation, production change or paid operation belongs in setup. Take whatever they say in one go ("Supabase and GitHub, skip hosting" means move on). Then build `.env` with only those slots:
 
 ```bash
-node scripts/make-env.mjs --tools <id,id,id>
+node scripts/make-env.mjs --add <selected-ids>
 ```
 
-Re-running it later with a different list is safe: values are carried over, nothing is deleted.
+Use a comma-separated list of the selected IDs, for example `--add vercel` or `--add github,netlify`. This preserves existing picks. Run step 5 for the requested tools only. If the member is adding a host to an older version without that connector, run UPDATE, reopen the installed CLAUDE.md and resume.
 
-## 4. Look for keys they already have, then the first scoreboard
+## 4. Check the selected connections
+
+For a browser-only setup skip discovery and opening the key file. Run only `node scripts/check-connections.mjs` and go to step 5. When GitHub is selected and needs a key, run the following.
 
 ```bash
 node scripts/discover-keys.mjs --apply
@@ -124,7 +127,7 @@ node scripts/check-connections.mjs
 
 Print the whole scoreboard, never a summary of it. Explain the legend once: ✅ connected, ❌ missing, 🔒 needs a restart, 🔎 sign-in (Claude checks it live), ⚠️ needs a look, ➖ not picked.
 
-**Already connected means skip it.** A tool that shows ✅ (including "already set up as ...", for example GitHub connected by another kit) is done. Say so in one line and move on. Never register a second copy.
+For an existing connection, skip registration and run the connector’s verification on the selected test project. Only report success after the check returns a matching result. Never register a second copy.
 
 Open `.env` once for them so they never hunt for it, and leave it open:
 
@@ -134,7 +137,7 @@ node scripts/open-env.mjs
 
 ## 5. Connect one tool at a time
 
-Default order: GitHub (token, one restart), then Supabase and Dropbox (sign-ins, no restart). It is a default, not a law: if they are already logged in to one vendor, do that one first. For each ❌, 🔎 or ⚠️ row, open its connector file, read it in full, and follow its **Connect** section exactly.
+Default order: GitHub (token, one restart), then any selected browser connections (Supabase, Vercel or Netlify). It is a default, not a law: if they are already logged in to one vendor, do that one first. For each requested ❌, 🔎 or ⚠️ row, open its connector file, read it in full, and follow its **Connect** section exactly.
 
 **Key tools** (rows that say "missing key"; in this kit that is GitHub):
 1. Give the click path from the connector file for getting the key. They paste it after `NAME=` in the open `.env`, save, and say "saved". Never in the chat.

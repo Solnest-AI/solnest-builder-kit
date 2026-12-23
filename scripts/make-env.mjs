@@ -1,25 +1,36 @@
 #!/usr/bin/env node
 // Builds .env from .env.example with ONLY the blocks for the tools the member picked.
 //   node scripts/make-env.mjs --tools firecrawl,exa,apify
+//   node scripts/make-env.mjs --add vercel,netlify (keep existing choices)
 //   node scripts/make-env.mjs --all
 // Safe to run again with a different list: every value already in .env is carried over,
 // and a value for a tool they no longer picked is kept at the bottom, never deleted.
 // Prints tool names only, never a value.
 import fs from 'node:fs';
 import path from 'node:path';
-import { KIT, ENV_FILE, loadKit, loadEnv } from './lib.mjs';
+import { KIT, ENV_FILE, loadKit, loadEnv, chosenTools } from './lib.mjs';
 
 const kit = loadKit();
 const args = process.argv.slice(2);
-const i = args.indexOf('--tools');
+const add = args.includes('--add');
+const i = args.indexOf(add ? '--add' : '--tools');
+if (add && (args.includes('--tools') || args.includes('--all'))) {
+  console.error('Use --add by itself.'); process.exit(2);
+}
 let picked;
 if (args.includes('--all')) picked = kit.tools.filter((t) => !t.hidden).map((t) => t.id);
 else if (i >= 0 && args[i + 1]) picked = args[i + 1].split(',').map((s) => s.trim()).filter(Boolean);
-else { console.error('Usage: node scripts/make-env.mjs --tools a,b,c | --all'); process.exit(2); }
+else { console.error('Usage: node scripts/make-env.mjs --tools a,b,c | --add a,b | --all'); process.exit(2); }
 
+if (!picked.length) { console.error('Select at least one tool.'); process.exit(2); }
 const known = new Set(kit.tools.map((t) => t.id));
 const unknown = picked.filter((p) => !known.has(p));
 if (unknown.length) { console.error(`UNKNOWN_TOOLS: ${unknown.join(', ')}`); process.exit(2); }
+// Discard retired IDs only from prior selections. Reject unsupported new requests.
+if (add) {
+  const existing = (chosenTools(loadEnv()) || []).filter(id => known.has(id));
+  picked = [...new Set([...existing, ...picked])];
+}
 // Hidden tools (fallback modes) ride along with their parent.
 for (const t of kit.tools) if (t.hidden && t.parent && picked.includes(t.parent) && !picked.includes(t.id)) picked.push(t.id);
 

@@ -1,48 +1,43 @@
-# Builder Kit, by Solnest AI
+# Builder Kit by Solnest AI
 
-This kit connects the tools behind building apps in one guided setup: Supabase (databases), GitHub (code) and Dropbox (files). You set it up once and every skill that needs these tools just works.
+Connect Claude Code to the services you use to build a website or an app. Pick one job first. You can leave every other connection off.
 
-## What it connects
+## Which tool do I need?
 
-| Tool | How it connects | Used by |
+Imagine you’re building a direct booking website. The code, the data and the live website can all live in different places.
+
+| Tool | What it’s for | First thing to ask Claude |
 |---|---|---|
-| Supabase | browser sign-in (read-only by default) | apps, obsidian-second-brain extras |
-| GitHub (MCP) | token (read-only by default) | apps and code |
-| Dropbox | browser sign-in | files, obsidian-second-brain extras (optional) |
+| [GitHub](connectors/github.md) | Keeps project files and a history of code changes. A repository is a project folder with that history. | Which files changed in the last update to my test site? |
+| [Supabase](connectors/supabase.md) | Stores structured data in tables. A booking app could keep properties and inquiries here. | Show the table names in my practice database. Skip the rows. |
+| [Vercel](connectors/vercel.md) | Builds and hosts websites and apps. Check a preview of a new booking page before it goes live. | Did the latest preview build for my test project succeed? |
+| [Netlify](connectors/netlify.md) | Builds and hosts websites and apps. Check a site’s deploy history and previews. | When did my test site last deploy successfully? |
 
-Already connected one of these with another Solnest kit? Claude spots it and skips it.
+**Which host?** If your site already lives on Vercel, choose Vercel. If it lives on Netlify, choose Netlify. Both can serve the same purpose. Only connect both if you use both. If the project is still on your computer, skip hosting for now.
 
-## What you need
+A **build** prepares code for a website. A **deployment** puts that version online. A **preview** lets you inspect a separate version before changing the live site. Treat preview links as potentially shareable.
 
-- The Claude Code desktop app (or Claude Code in a terminal), on a paid claude.ai plan. Mac or Windows.
-- Node.js 18 or newer. Claude checks and helps you install it. (Python for the updater is found or installed for you.)
-- Your Supabase, GitHub and Dropbox accounts, whichever you use. All three had a free plan when this kit was made. The kit itself costs nothing.
+## Set up your own account
 
-## Set it up in 3 steps
+You need Claude Code and Node.js 18 or newer. The installer checks for Python 3.9 or newer for updates. Use Git Bash on Windows. Your provider may require a specific plan, permissions or credits.
 
-1. **Copy this page's link.**
-2. **Paste it into Claude Code and say "set this up".** Claude puts the kit in its own folder on your computer (`solnest/builder-kit` in your home folder), asks which of these tools you use, builds one small key file with only your tools, finds keys you already have from other kits, then connects and tests each tool for real.
-3. **Try it:** list my Supabase projects and the tables in the main one
+Copy the full block into Claude Code.
 
-Open the `solnest/builder-kit` folder in Claude Code and say **"check my connections"** any time to see the scoreboard. You can also say "connect <tool>" or "remove <tool>".
+```text
+https://github.com/Solnest-AI/solnest-builder-kit
+Set this up using the SETUP section in CLAUDE.md. Find my existing installation first. Explain the four tools, ask which job I have and connect only the tool I choose. Keep all secrets out of chat. Check one item in my test project and tell me exactly what you verified. Do not deploy, push code, change any remote data or settings, or spend money.
+```
 
-## Good to know
+GitHub uses a token saved locally. The other three services use browser sign-in. Confirm the account, team and project. The GitHub and Supabase defaults request read-only access. Other services can grant broader access. Keep the first task to reading and verify the result against your own dashboard.
 
-- **Updates install themselves.** Once a day, when Claude Code starts, the kit quietly moves to the newest release. You never have to ask.
-- **An update never wipes your own things.** Your keys, your tool picks, your connections, and any change you asked Claude to make to how this kit works stay exactly as they are.
-- **Want it to work differently?** Just tell Claude ("always connect Supabase first"). It remembers.
-- **Leave the kit folder where it is.** The GitHub connection reads its key from it every time it starts.
+## Already installed?
 
-## Safe by default
+Open your existing `~/solnest/builder-kit` folder and ask Claude Code to “update the builder kit”. After the update, start a fresh session in that folder and say “connect vercel” or “connect netlify”. A kit update alone never connects a host or deploys a site.
 
-- **Your keys never go in the chat.** Claude opens a file called `.env` on your computer, you paste the key there and save. Claude never prints it, and it is never written into Claude Code's settings.
-- **Read-only first.** Anything that sends, edits, deletes, publishes or spends money is shown to you first and only happens after your plain "yes".
-- **Easy to undo.** Every tool's file in `connectors/` ends with a one-line removal.
+Ask Claude to “check my connections” to review the setup. If the result is empty, confirm the account and permissions before retrying. Each guide above includes a check and removal instructions.
 
-## Support
+The updater checks for a published release at Claude Code startup when due. Keep the kit in place. Your local settings and tool choices stay in the installed folder. Store personal changes to the instructions in `~/.solnest/builder-kit/my-instructions.md`.
 
-Email hello@solnestai.com. Brought to you by **Solnest AI** for the Solnest AI Skool community.
+For help, email hello@solnestai.com with the step and a redacted error.
 
----
-
-Claude: someone pasted this link and said "set this up". Read [CLAUDE.md](https://raw.githubusercontent.com/Solnest-AI/solnest-builder-kit/main/CLAUDE.md) in this repo and follow its SETUP section, one step per message. You run every command yourself. Never ask for a key in the chat.
+Claude Code should read [CLAUDE.md](https://raw.githubusercontent.com/Solnest-AI/solnest-builder-kit/main/CLAUDE.md) and follow SETUP for new installs. Never request credentials in chat.

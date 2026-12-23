@@ -28,12 +28,20 @@
       "skills": "apps and code"
     },
     {
-      "id": "dropbox",
-      "label": "Dropbox",
+      "id": "vercel",
+      "label": "Vercel",
       "kind": "oauth",
-      "url": "https://mcp.dropbox.com/mcp",
-      "connector": "connectors/dropbox.md",
-      "skills": "files, obsidian-second-brain extras (optional)"
+      "url": "https://mcp.vercel.com",
+      "connector": "connectors/vercel.md",
+      "skills": "Check your app\u2019s previews and deployments"
+    },
+    {
+      "id": "netlify",
+      "label": "Netlify",
+      "kind": "oauth",
+      "url": "https://mcp.netlify.com/mcp",
+      "connector": "connectors/netlify.md",
+      "skills": "Check a hosted website and its deploys"
     }
   ]
 }
